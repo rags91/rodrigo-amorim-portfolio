@@ -1,125 +1,70 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-
-const BASE = import.meta.env.BASE_URL;
+import {
+  CATEGORY_LABELS,
+  PROJECT_FILTERS,
+  getProjectGroup,
+  projects,
+} from "./projects";
 
 const NAV_ITEMS = [
-  { id: "work", label: "Projetos" },
-  { id: "capabilities", label: "Capacidades" },
-  { id: "lab", label: "Lab" },
+  { id: "work", label: "Projetos 3D" },
+  { id: "addons", label: "Add-ons" },
+  { id: "process", label: "Processo" },
   { id: "about", label: "Sobre" },
 ];
 
-const PROJECTS = [
+const ADDONS = [
   {
-    id: "swaytrip",
     number: "01",
-    name: "SwayTrip",
-    eyebrow: "Produto digital · Travel tech",
-    year: "2026",
-    description:
-      "Um companheiro de viagem que reúne planejamento, roteiro, despesas, clima e descoberta de lugares em uma única experiência.",
-    longDescription:
-      "O projeto transforma uma jornada complexa em uma interface leve e orientada por contexto. Inclui autenticação, múltiplas viagens, previsão do tempo, geolocalização, descoberta de lugares próximos, roteiros e controle de despesas.",
-    contribution:
-      "Estratégia de produto, arquitetura de informação, interface, experiência mobile e desenvolvimento front-end.",
-    stack: ["React 19", "Vite", "Leaflet", "Geolocation", "Local-first"],
-    metric: "6 fluxos integrados",
-    metricLabel: "em um só produto",
-    type: "travel",
-    href: "https://github.com/Champolinha/voyagee-app",
-    accent: "blue",
-  },
-  {
-    id: "lua-de-mel",
-    number: "02",
-    name: "Lua de Mel",
-    eyebrow: "App mobile · Planejamento",
-    year: "2026",
-    description:
-      "Um centro de comando pessoal para transformar planilhas, reservas, orçamento e roteiro em uma experiência mobile clara.",
-    longDescription:
-      "Desenhado para uso real durante uma viagem, o app organiza contagem regressiva, checklist, logística, custos, passeios e um roteiro diário. Os dados podem ser sincronizados a partir de Google Sheets e a aplicação também é empacotada para Android.",
-    contribution:
-      "Modelagem da experiência, sistema visual, arquitetura de dados, PWA e implementação mobile com Capacitor.",
-    stack: ["React", "Capacitor", "PWA", "Google Sheets", "Tailwind"],
-    metric: "PWA + Android",
-    metricLabel: "uma base, dois formatos",
-    type: "honeymoon",
-    href: "https://github.com/Champolinha/lua-de-mel",
-    accent: "pink",
-  },
-  {
-    id: "cinematic",
-    number: "03",
     name: "Cinematic Compositor",
-    eyebrow: "Blender add-on · Creative tools",
-    year: "2026",
+    status: "Público · 2026",
     description:
-      "Color grading e pós-produção cinematográfica dentro do Blender, com controles acessíveis na lateral do Compositor e da Viewport.",
-    longDescription:
-      "O add-on reúne bloom, streaks, lens ghosts, nitidez, curvas RGB, balanço de cor, vinheta, granulação e efeitos de lente em um fluxo não destrutivo. A implementação considera diferenças entre versões do Blender e cria o pipeline de nodes automaticamente.",
-    contribution:
-      "Design da ferramenta, arquitetura do add-on, integração com a API bpy e automação do compositor.",
-    stack: ["Python", "Blender API", "Node systems", "Color grading"],
-    metric: "12+ controles",
-    metricLabel: "em um pipeline integrado",
-    type: "cinematic",
+      "Color grading e pós-produção cinematográfica dentro do Blender, com um pipeline não destrutivo criado automaticamente no Compositor.",
+    metric: "12+",
+    metricLabel: "controles de imagem",
+    tags: ["Python", "Blender API", "Compositor", "Color grading"],
     href: "https://github.com/Champolinha/cinematic-compositor",
-    accent: "orange",
+    type: "compositor",
   },
   {
-    id: "asset-library",
-    number: "04",
+    number: "02",
     name: "Remote Asset Library",
-    eyebrow: "3D pipeline · Infraestrutura criativa",
-    year: "2026",
+    status: "Público · 2026",
     description:
-      "Uma biblioteca pessoal de assets 3D servida remotamente para o Blender 5.2, com catálogo e download sob demanda.",
-    longDescription:
-      "A solução organiza vegetação, mobiliário, iluminação, pessoas e estruturas para eventos em um catálogo remoto consumido diretamente pelo Blender. Os assets são indexados, versionados e entregues sob demanda por GitHub Pages e releases.",
-    contribution:
-      "Arquitetura do acervo, taxonomia, metadados, publicação remota e experiência de distribuição.",
-    stack: ["Blender 5.2", "Remote assets", "GitHub Pages", "Metadata"],
-    metric: "314 assets",
-    metricLabel: "em 5 categorias",
-    type: "assets",
+      "Biblioteca remota de assets 3D para o Blender, organizada para distribuir, versionar e baixar recursos sob demanda.",
+    metric: "314",
+    metricLabel: "assets catalogados",
+    tags: ["Blender 5.2", "Metadata", "Remote assets", "Pipeline"],
     href: "https://github.com/Champolinha/blender-asset-library",
-    accent: "lime",
+    type: "library",
   },
 ];
 
 const CAPABILITIES = [
   {
     index: "01",
-    title: "Produto digital",
-    text: "Da ideia ao fluxo: transformo necessidades em produtos claros, desejáveis e prontos para evoluir.",
-    tags: ["Estratégia", "UX", "Prototipação"],
+    title: "Modelagem & cena",
+    text: "Estruturas, mobiliário, props e ambientes completos construídos para comunicar escala, fluxo e intenção.",
+    tags: ["Blender", "Blockout", "Detalhamento"],
   },
   {
     index: "02",
-    title: "Creative development",
-    text: "Interfaces responsivas com movimento, interação e atenção obsessiva aos pequenos detalhes.",
-    tags: ["React", "Canvas", "Performance"],
+    title: "Lookdev & luz",
+    text: "Materiais, texturas e iluminação pensados para aproximar a imagem da experiência física antes da montagem.",
+    tags: ["Cycles", "Materiais", "Lighting"],
   },
   {
     index: "03",
-    title: "Ferramentas 3D",
-    text: "Sistemas e automações que encurtam o caminho entre uma visão criativa e o resultado final.",
-    tags: ["Blender", "Python", "Pipelines"],
+    title: "Visualização",
+    text: "Imagens claras e realistas que ajudam marcas, agências e equipes a apresentar, aprovar e executar projetos.",
+    tags: ["Cenografia", "Eventos", "Ativações"],
   },
   {
     index: "04",
-    title: "Sistemas conectados",
-    text: "Produtos que combinam dados, APIs e serviços em experiências simples para quem usa.",
-    tags: ["APIs", "Automação", "Dados"],
+    title: "Technical art",
+    text: "Add-ons, automações e bibliotecas que reduzem tarefas repetitivas e tornam o fluxo dentro do Blender mais inteligente.",
+    tags: ["Python", "Blender API", "Pipelines"],
   },
-];
-
-const PALETTES = [
-  { name: "Signal", hue: 78, color: "#c7ff35" },
-  { name: "Voltage", hue: 224, color: "#5b7cfa" },
-  { name: "Heat", hue: 14, color: "#ff6846" },
-  { name: "Bloom", hue: 322, color: "#ff58b0" },
 ];
 
 function scrollToSection(id) {
@@ -130,12 +75,19 @@ function scrollToSection(id) {
   });
 }
 
-function GenerativeField({
-  density = 56,
-  speed = 0.65,
+function Arrow({ diagonal = false }) {
+  return (
+    <span className="arrow" aria-hidden="true">
+      {diagonal ? "↗" : "→"}
+    </span>
+  );
+}
+
+function NodeField({
+  density = 52,
+  speed = 0.55,
   hue = 78,
-  interactive = true,
-  label = "Campo visual generativo",
+  label = "Campo procedural inspirado em nodes",
 }) {
   const canvasRef = useRef(null);
 
@@ -147,18 +99,18 @@ function GenerativeField({
     let frame = 0;
     let width = 0;
     let height = 0;
-    let dpr = 1;
     let animationId;
+    let dpr = 1;
     const pointer = { x: 0, y: 0, active: false };
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
     const particles = Array.from({ length: density }, (_, index) => ({
-      phase: index * 0.91 + Math.random() * 4,
-      radius: 0.16 + Math.random() * 0.35,
-      size: 0.7 + Math.random() * 2.2,
-      orbit: 0.45 + Math.random() * 1.1,
+      phase: index * 0.71 + Math.random() * 3,
+      radius: 0.13 + Math.random() * 0.38,
+      size: 0.75 + Math.random() * 2,
+      orbit: 0.4 + Math.random() * 0.9,
     }));
 
     const resize = () => {
@@ -172,7 +124,6 @@ function GenerativeField({
     };
 
     const onPointerMove = (event) => {
-      if (!interactive) return;
       const rect = canvas.getBoundingClientRect();
       pointer.x = event.clientX - rect.left;
       pointer.y = event.clientY - rect.top;
@@ -184,32 +135,29 @@ function GenerativeField({
     };
 
     const draw = () => {
-      const time = reducedMotion ? 0.35 : frame * 0.008 * speed;
-      context.clearRect(0, 0, width, height);
-
+      const time = reducedMotion ? 0.4 : frame * 0.008 * speed;
       const centerX = width * 0.5;
       const centerY = height * 0.5;
       const minSide = Math.min(width, height);
-      const positions = particles.map((particle, index) => {
-        const ring = index % 3;
-        const angle =
-          particle.phase + time * particle.orbit + ring * Math.PI * 0.22;
-        const radius = minSide * (particle.radius + ring * 0.035);
-        let x =
-          centerX +
-          Math.cos(angle) * radius * (0.78 + Math.sin(time) * 0.04);
+      context.clearRect(0, 0, width, height);
+
+      const points = particles.map((particle, index) => {
+        const ring = index % 4;
+        const angle = particle.phase + time * particle.orbit;
+        const radius = minSide * (particle.radius + ring * 0.018);
+        let x = centerX + Math.cos(angle) * radius * 0.96;
         let y =
           centerY +
-          Math.sin(angle * 1.13) * radius * 0.72 +
-          Math.cos(time + particle.phase) * 9;
+          Math.sin(angle * 1.17) * radius * 0.63 +
+          Math.cos(time + particle.phase) * 8;
 
         if (pointer.active) {
           const dx = x - pointer.x;
           const dy = y - pointer.y;
           const distance = Math.hypot(dx, dy) || 1;
-          const force = Math.max(0, 115 - distance) / 115;
-          x += (dx / distance) * force * 44;
-          y += (dy / distance) * force * 44;
+          const force = Math.max(0, 120 - distance) / 120;
+          x += (dx / distance) * force * 34;
+          y += (dy / distance) * force * 34;
         }
 
         return { x, y, size: particle.size };
@@ -221,41 +169,39 @@ function GenerativeField({
         0,
         centerX,
         centerY,
-        minSide * 0.56,
+        minSide * 0.58,
       );
-      glow.addColorStop(0, `hsla(${hue}, 95%, 62%, .16)`);
-      glow.addColorStop(0.52, `hsla(${(hue + 72) % 360}, 90%, 60%, .06)`);
+      glow.addColorStop(0, `hsla(${hue}, 96%, 62%, .18)`);
+      glow.addColorStop(0.55, `hsla(${hue + 55}, 90%, 58%, .05)`);
       glow.addColorStop(1, "transparent");
       context.fillStyle = glow;
       context.fillRect(0, 0, width, height);
 
-      for (let i = 0; i < positions.length; i += 1) {
-        for (let j = i + 1; j < positions.length; j += 1) {
+      points.forEach((point, index) => {
+        for (let compare = index + 1; compare < points.length; compare += 1) {
           const distance = Math.hypot(
-            positions[i].x - positions[j].x,
-            positions[i].y - positions[j].y,
+            point.x - points[compare].x,
+            point.y - points[compare].y,
           );
-          const threshold = minSide * 0.16;
+          const threshold = minSide * 0.145;
           if (distance < threshold) {
             context.beginPath();
-            context.moveTo(positions[i].x, positions[i].y);
-            context.lineTo(positions[j].x, positions[j].y);
-            context.strokeStyle = `hsla(${hue}, 92%, 68%, ${
-              (1 - distance / threshold) * 0.17
+            context.moveTo(point.x, point.y);
+            context.lineTo(points[compare].x, points[compare].y);
+            context.strokeStyle = `hsla(${hue}, 92%, 70%, ${
+              (1 - distance / threshold) * 0.16
             })`;
-            context.lineWidth = 0.7;
+            context.lineWidth = 0.75;
             context.stroke();
           }
         }
-      }
 
-      positions.forEach((position, index) => {
         context.beginPath();
-        context.arc(position.x, position.y, position.size, 0, Math.PI * 2);
+        context.arc(point.x, point.y, point.size, 0, Math.PI * 2);
         context.fillStyle =
-          index % 7 === 0
-            ? `hsla(${(hue + 75) % 360}, 100%, 72%, .9)`
-            : `hsla(${hue}, 96%, 70%, .65)`;
+          index % 8 === 0
+            ? `hsla(${hue + 60}, 100%, 75%, .9)`
+            : `hsla(${hue}, 95%, 70%, .62)`;
         context.fill();
       });
 
@@ -277,176 +223,133 @@ function GenerativeField({
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerleave", onPointerLeave);
     };
-  }, [density, hue, interactive, speed]);
+  }, [density, hue, speed]);
 
-  return <canvas ref={canvasRef} aria-label={label} role="img" />;
-}
-
-function Arrow({ diagonal = false }) {
-  return (
-    <span className="arrow" aria-hidden="true">
-      {diagonal ? "↗" : "→"}
-    </span>
-  );
-}
-
-function ProjectVisual({ type }) {
-  if (type === "travel") {
-    return (
-      <div className="travel-ui" aria-hidden="true">
-        <div className="travel-phone">
-          <div className="phone-topline">
-            <span>9:41</span>
-            <span>● ●</span>
-          </div>
-          <p className="phone-kicker">PRÓXIMA VIAGEM</p>
-          <h3>Buenos Aires</h3>
-          <div className="travel-hero-card">
-            <span>17 — 23 JUL</span>
-            <strong>06 dias</strong>
-          </div>
-          <div className="travel-route">
-            <span className="route-dot" />
-            <div>
-              <small>HOJE · 18:30</small>
-              <b>Elena Restaurante</b>
-            </div>
-            <span>12 min</span>
-          </div>
-          <div className="phone-nav">
-            <span>⌂</span>
-            <span>⌁</span>
-            <span>◎</span>
-          </div>
-        </div>
-        <div className="travel-stamp">TRIP<br />MODE</div>
-      </div>
-    );
-  }
-
-  if (type === "honeymoon") {
-    return (
-      <div className="honeymoon-ui" aria-hidden="true">
-        <div className="moon-orbit">
-          <span className="moon-core">♥</span>
-        </div>
-        <div className="budget-card">
-          <small>ORÇAMENTO DA VIAGEM</small>
-          <strong>R$ 24.680</strong>
-          <div className="budget-bar"><span /></div>
-          <p><span>68% planejado</span><span>32% livre</span></p>
-        </div>
-        <div className="timeline-card">
-          <span>18:20</span>
-          <b>Sunset cruise</b>
-          <em>Confirmado</em>
-        </div>
-      </div>
-    );
-  }
-
-  if (type === "cinematic") {
-    return (
-      <div className="cinematic-ui" aria-hidden="true">
-        <div className="cinematic-frame">
-          <div className="cinematic-before"><span>RAW</span></div>
-          <div className="cinematic-after"><span>GRADE</span></div>
-          <div className="frame-divider" />
-          <div className="cinematic-flare" />
-        </div>
-        <div className="grade-panel">
-          <div><span>Bloom</span><i style={{ "--value": "76%" }} /></div>
-          <div><span>Grain</span><i style={{ "--value": "38%" }} /></div>
-          <div><span>Vignette</span><i style={{ "--value": "58%" }} /></div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="asset-ui" aria-hidden="true">
-      <div className="asset-grid">
-        <img src={`${BASE}project-assets/yucca.webp`} alt="" />
-        <img src={`${BASE}project-assets/chair.webp`} alt="" />
-        <img src={`${BASE}project-assets/light.webp`} alt="" />
-        <img src={`${BASE}project-assets/agave.webp`} alt="" />
-        <img src={`${BASE}project-assets/portal.webp`} alt="" />
-        <img src={`${BASE}project-assets/anthurium.webp`} alt="" />
-      </div>
-      <div className="asset-counter">
-        <strong>314</strong>
-        <span>REMOTE<br />ASSETS</span>
-      </div>
-    </div>
-  );
+  return <canvas ref={canvasRef} role="img" aria-label={label} />;
 }
 
 function ProjectModal({ project, onClose }) {
+  const [imageIndex, setImageIndex] = useState(0);
+
   useEffect(() => {
     if (!project) return undefined;
 
-    const closeWithEscape = (event) => {
+    const onKeyDown = (event) => {
       if (event.key === "Escape") onClose();
+      if (event.key === "ArrowRight") {
+        setImageIndex((current) => (current + 1) % project.images.length);
+      }
+      if (event.key === "ArrowLeft") {
+        setImageIndex(
+          (current) =>
+            (current - 1 + project.images.length) % project.images.length,
+        );
+      }
     };
 
     document.body.classList.add("modal-open");
-    window.addEventListener("keydown", closeWithEscape);
+    window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.classList.remove("modal-open");
-      window.removeEventListener("keydown", closeWithEscape);
+      window.removeEventListener("keydown", onKeyDown);
     };
   }, [onClose, project]);
 
   if (!project) return null;
 
+  const previousImage = () => {
+    setImageIndex(
+      (current) =>
+        (current - 1 + project.images.length) % project.images.length,
+    );
+  };
+
+  const nextImage = () => {
+    setImageIndex((current) => (current + 1) % project.images.length);
+  };
+
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
       <article
-        className={`project-modal accent-${project.accent}`}
+        className="project-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="project-modal-title"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="modal-header">
-          <span>{project.number} / {project.year}</span>
+          <span>
+            PROJETO {String(project.id).padStart(2, "0")} / {project.client}
+          </span>
           <button type="button" onClick={onClose} aria-label="Fechar projeto">
             FECHAR <b>×</b>
           </button>
         </div>
 
-        <div className="modal-visual">
-          <ProjectVisual type={project.type} />
+        <div className="modal-gallery">
+          <img
+            src={project.images[imageIndex]}
+            alt={`${project.title} — imagem ${imageIndex + 1}`}
+          />
+          {project.images.length > 1 && (
+            <>
+              <button
+                className="gallery-arrow previous"
+                type="button"
+                onClick={previousImage}
+                aria-label="Imagem anterior"
+              >
+                ←
+              </button>
+              <button
+                className="gallery-arrow next"
+                type="button"
+                onClick={nextImage}
+                aria-label="Próxima imagem"
+              >
+                →
+              </button>
+            </>
+          )}
+          <div className="gallery-count">
+            {String(imageIndex + 1).padStart(2, "0")} /{" "}
+            {String(project.images.length).padStart(2, "0")}
+          </div>
         </div>
 
         <div className="modal-content">
-          <p className="eyebrow">{project.eyebrow}</p>
-          <h2 id="project-modal-title">{project.name}</h2>
-          <p className="modal-lead">{project.longDescription}</p>
-
-          <div className="modal-columns">
-            <div>
-              <span className="mini-label">CONTRIBUIÇÃO</span>
-              <p>{project.contribution}</p>
-            </div>
-            <div>
-              <span className="mini-label">TECNOLOGIAS</span>
-              <div className="tag-list">
-                {project.stack.map((tag) => <span key={tag}>{tag}</span>)}
-              </div>
-            </div>
+          <div className="modal-title-block">
+            <p className="eyebrow">
+              {CATEGORY_LABELS[project.category] ?? project.category}
+            </p>
+            <h2 id="project-modal-title">{project.title}</h2>
           </div>
-
-          <div className="modal-footer">
-            <div>
-              <strong>{project.metric}</strong>
-              <span>{project.metricLabel}</span>
-            </div>
-            <a href={project.href} target="_blank" rel="noreferrer">
-              VER REPOSITÓRIO <Arrow diagonal />
-            </a>
+          <div className="modal-description">
+            <span className="mini-label">SOBRE O PROJETO</span>
+            <p>{project.description}</p>
+          </div>
+          <div className="modal-stat">
+            <strong>{String(project.images.length).padStart(2, "0")}</strong>
+            <span>IMAGENS<br />NA GALERIA</span>
           </div>
         </div>
+
+        {project.images.length > 1 && (
+          <div className="modal-thumbnails" aria-label="Miniaturas da galeria">
+            {project.images.map((image, index) => (
+              <button
+                className={index === imageIndex ? "active" : ""}
+                type="button"
+                key={image}
+                onClick={() => setImageIndex(index)}
+                aria-label={`Ver imagem ${index + 1}`}
+                aria-pressed={index === imageIndex}
+              >
+                <img src={image} alt="" loading="lazy" />
+              </button>
+            ))}
+          </div>
+        )}
       </article>
     </div>
   );
@@ -455,7 +358,6 @@ function ProjectModal({ project, onClose }) {
 function CommandPalette({ open, onClose, onThemeToggle }) {
   useEffect(() => {
     if (!open) return undefined;
-
     const onKeyDown = (event) => {
       if (event.key === "Escape") onClose();
     };
@@ -497,18 +399,67 @@ function CommandPalette({ open, onClose, onThemeToggle }) {
           ))}
         </div>
         <div className="command-group">
-          <small>AÇÕES</small>
+          <small>LINKS & AÇÕES</small>
           <button type="button" onClick={onThemeToggle}>
             <span>05</span>
             Alternar tema
             <span aria-hidden="true">◐</span>
           </button>
-          <a href="https://github.com/Champolinha" target="_blank" rel="noreferrer">
+          <a
+            href="https://github.com/Champolinha"
+            target="_blank"
+            rel="noreferrer"
+          >
             <span>06</span>
-            Abrir GitHub
+            GitHub
+            <Arrow diagonal />
+          </a>
+          <a
+            href="https://www.linkedin.com/in/rodrigoamorim91/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <span>07</span>
+            LinkedIn
             <Arrow diagonal />
           </a>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function AddonVisual({ type }) {
+  if (type === "compositor") {
+    return (
+      <div className="addon-visual compositor-visual" aria-hidden="true">
+        <div className="compositor-image">
+          <span className="raw-label">RAW</span>
+          <span className="grade-label">GRADE</span>
+          <i />
+        </div>
+        <div className="compositor-panel">
+          <p><span>Bloom</span><b style={{ "--value": "78%" }} /></p>
+          <p><span>Grain</span><b style={{ "--value": "36%" }} /></p>
+          <p><span>Vignette</span><b style={{ "--value": "58%" }} /></p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="addon-visual library-visual" aria-hidden="true">
+      <div className="library-grid">
+        <img src="./project-assets/yucca.webp" alt="" />
+        <img src="./project-assets/chair.webp" alt="" />
+        <img src="./project-assets/light.webp" alt="" />
+        <img src="./project-assets/agave.webp" alt="" />
+        <img src="./project-assets/portal.webp" alt="" />
+        <img src="./project-assets/anthurium.webp" alt="" />
+      </div>
+      <div className="library-readout">
+        <strong>314</strong>
+        <span>REMOTE<br />ASSETS</span>
       </div>
     </div>
   );
@@ -518,26 +469,45 @@ function App() {
   const [theme, setTheme] = useState("dark");
   const [selectedProject, setSelectedProject] = useState(null);
   const [commandOpen, setCommandOpen] = useState(false);
-  const [labDensity, setLabDensity] = useState(72);
-  const [labSpeed, setLabSpeed] = useState(0.8);
-  const [paletteIndex, setPaletteIndex] = useState(0);
+  const [activeFilter, setActiveFilter] = useState("all");
+  const [visibleCount, setVisibleCount] = useState(9);
   const [scrollProgress, setScrollProgress] = useState(0);
-
-  const palette = PALETTES[paletteIndex];
   const currentYear = useMemo(() => new Date().getFullYear(), []);
+  const heroProject = projects.find((project) => project.id === 1) ?? projects[0];
+
+  const filteredProjects = useMemo(
+    () =>
+      activeFilter === "all"
+        ? projects
+        : projects.filter(
+            (project) => getProjectGroup(project.category) === activeFilter,
+          ),
+    [activeFilter],
+  );
+
+  const visibleProjects = filteredProjects.slice(0, visibleCount);
+
+  const toggleTheme = () => {
+    setTheme((current) => (current === "dark" ? "light" : "dark"));
+  };
+
+  const selectFilter = (filter) => {
+    setActiveFilter(filter);
+    setVisibleCount(9);
+  };
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", theme === "dark" ? "#0b0c0f" : "#f0eee7");
+      ?.setAttribute("content", theme === "dark" ? "#0b0c0f" : "#f1eee5");
   }, [theme]);
 
   useEffect(() => {
     const onKeyDown = (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        setCommandOpen((value) => !value);
+        setCommandOpen((current) => !current);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -550,48 +520,33 @@ function App() {
         document.documentElement.scrollHeight - window.innerHeight;
       setScrollProgress(scrollable > 0 ? window.scrollY / scrollable : 0);
     };
-
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
-    const reveals = document.querySelectorAll(".reveal");
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
+          if (entry.isIntersecting) entry.target.classList.add("is-visible");
         });
       },
-      { threshold: 0.12 },
+      { threshold: 0.08 },
     );
-
-    reveals.forEach((item) => observer.observe(item));
+    const elements = document.querySelectorAll(".reveal");
+    elements.forEach((element) => observer.observe(element));
     return () => observer.disconnect();
-  }, []);
+  }, [visibleProjects.length]);
 
   useEffect(() => {
     const onPointerMove = (event) => {
-      document.documentElement.style.setProperty(
-        "--pointer-x",
-        `${event.clientX}px`,
-      );
-      document.documentElement.style.setProperty(
-        "--pointer-y",
-        `${event.clientY}px`,
-      );
+      document.documentElement.style.setProperty("--cursor-x", `${event.x}px`);
+      document.documentElement.style.setProperty("--cursor-y", `${event.y}px`);
     };
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointermove", onPointerMove);
     return () => window.removeEventListener("pointermove", onPointerMove);
   }, []);
-
-  const toggleTheme = () => {
-    setTheme((value) => (value === "dark" ? "light" : "dark"));
-  };
 
   return (
     <>
@@ -653,8 +608,8 @@ function App() {
           <div className="hero-copy">
             <div className="hero-meta">
               <p>RODRIGO AMORIM</p>
-              <p>DESIGN + DEVELOPMENT + 3D</p>
-              <p>BRASIL · {currentYear}</p>
+              <p>3D GENERALIST + TECHNICAL ARTIST</p>
+              <p>RIO DE JANEIRO · {currentYear}</p>
             </div>
 
             <h1 id="hero-title">
@@ -665,14 +620,15 @@ function App() {
 
             <div className="hero-bottom">
               <p>
-                Produto digital, código e 3D unidos para transformar ideias em
-                experiências <strong>úteis, expressivas e memoráveis.</strong>
+                Visualização 3D para eventos, cenografia, ativações e produtos.
+                Ferramentas Blender para fazer o fluxo criativo{" "}
+                <strong>ir mais longe.</strong>
               </p>
               <button
                 className="round-cta"
                 type="button"
                 onClick={() => scrollToSection("work")}
-                aria-label="Explorar projetos"
+                aria-label="Explorar projetos 3D"
               >
                 <span>VER<br />PROJETOS</span>
                 <Arrow />
@@ -681,22 +637,28 @@ function App() {
           </div>
 
           <div className="hero-stage">
-            <GenerativeField density={64} speed={0.65} hue={78} />
+            <img
+              className="hero-render"
+              src={heroProject.images[0]}
+              alt="Render do projeto Cazuza para Coca-Cola"
+              fetchPriority="high"
+            />
+            <div className="stage-shade" aria-hidden="true" />
             <div className="stage-grid" aria-hidden="true" />
             <div className="stage-label top">
-              <span className="live-dot" /> CREATIVE SYSTEM / ONLINE
+              <span className="live-dot" /> BLENDER / CYCLES / ONLINE
             </div>
             <div className="stage-label bottom">
-              <span>MOVE O CURSOR</span>
-              <span>[ INTERACTIVE FIELD ]</span>
+              <span>SELECTED RENDER</span>
+              <span>[ CAZUZA × COCA-COLA ]</span>
             </div>
             <div className="stage-coordinates" aria-hidden="true">
-              <span>X 22.9068</span>
-              <span>Y 43.1729</span>
+              <span>CAM 01</span>
+              <span>FRAME 2026</span>
             </div>
             <div className="signal-badge" aria-hidden="true">
-              <span>RA</span>
-              <small>SIGNAL<br />NO. 01</small>
+              <span>3D</span>
+              <small>SCENE<br />NO. 01</small>
             </div>
           </div>
         </section>
@@ -705,10 +667,11 @@ function App() {
           <div className="ticker-track">
             {[0, 1].map((copy) => (
               <div className="ticker-group" key={copy} aria-hidden={copy === 1}>
-                <span>PRODUTO DIGITAL</span><i>✦</i>
-                <span>CREATIVE DEVELOPMENT</span><i>✦</i>
-                <span>EXPERIÊNCIAS 3D</span><i>✦</i>
-                <span>AUTOMAÇÃO</span><i>✦</i>
+                <span>MODELAGEM 3D</span><i>✦</i>
+                <span>CENOGRAFIA</span><i>✦</i>
+                <span>LOOK DEVELOPMENT</span><i>✦</i>
+                <span>BLENDER ADD-ONS</span><i>✦</i>
+                <span>TECHNICAL ART</span><i>✦</i>
               </div>
             ))}
           </div>
@@ -718,55 +681,162 @@ function App() {
           <div className="section-intro reveal">
             <div>
               <span className="section-number">01</span>
-              <p className="eyebrow">TRABALHOS SELECIONADOS</p>
+              <p className="eyebrow">PORTFÓLIO 3D</p>
             </div>
             <h2>
-              PRODUTOS COM <em>PULSO.</em><br />
-              SISTEMAS COM <em>PROPÓSITO.</em>
+              IDEIAS VIRAM <em>ESPAÇO.</em><br />
+              ESPAÇOS VIRAM <em>IMAGEM.</em>
             </h2>
             <p>
-              Projetos reais em diferentes escalas — do gesto na interface à
-              infraestrutura que mantém uma biblioteca 3D viva.
+              {projects.length} projetos para marcas, agências, eventos e
+              experiências — da primeira massa ao render de aprovação.
+            </p>
+          </div>
+
+          <div className="project-toolbar reveal">
+            <div className="project-filters" aria-label="Filtrar projetos">
+              {PROJECT_FILTERS.map((filter) => (
+                <button
+                  className={activeFilter === filter.id ? "active" : ""}
+                  type="button"
+                  key={filter.id}
+                  onClick={() => selectFilter(filter.id)}
+                  aria-pressed={activeFilter === filter.id}
+                >
+                  {filter.label}
+                </button>
+              ))}
+            </div>
+            <p>
+              MOSTRANDO {visibleProjects.length} / {filteredProjects.length}
             </p>
           </div>
 
           <div className="project-grid">
-            {PROJECTS.map((project, index) => (
+            {visibleProjects.map((project, index) => (
               <button
-                className={`project-card project-card-${project.type} reveal`}
-                style={{ "--delay": `${index * 70}ms` }}
+                className={`project-card reveal ${
+                  index === 0 || index % 7 === 0 ? "project-card-wide" : ""
+                }`}
+                style={{ "--delay": `${(index % 9) * 45}ms` }}
                 key={project.id}
                 type="button"
                 onClick={() => setSelectedProject(project)}
-                aria-label={`Abrir case ${project.name}`}
+                aria-label={`Abrir projeto ${project.title}`}
               >
-                <div className="project-card-meta">
-                  <span>{project.number}</span>
-                  <span>{project.eyebrow}</span>
-                  <span>{project.year}</span>
-                </div>
-
-                <div className="project-visual">
-                  <ProjectVisual type={project.type} />
-                </div>
-
-                <div className="project-card-copy">
-                  <div>
-                    <h3>{project.name}</h3>
-                    <p>{project.description}</p>
+                <div className="project-image">
+                  <img
+                    src={project.images[0]}
+                    alt=""
+                    loading={index < 3 ? "eager" : "lazy"}
+                  />
+                  <div className="project-image-overlay">
+                    <span>{String(project.images.length).padStart(2, "0")} IMAGENS</span>
+                    <b>ABRIR GALERIA <Arrow diagonal /></b>
                   </div>
-                  <span className="project-open"><Arrow diagonal /></span>
+                </div>
+                <div className="project-card-copy">
+                  <div className="project-card-meta">
+                    <span>{String(index + 1).padStart(2, "0")}</span>
+                    <span>{project.client}</span>
+                    <span>{CATEGORY_LABELS[project.category] ?? project.category}</span>
+                  </div>
+                  <h3>{project.title}</h3>
                 </div>
               </button>
             ))}
           </div>
+
+          {visibleCount < filteredProjects.length && (
+            <div className="load-more reveal">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((count) => count + 9)}
+              >
+                MOSTRAR MAIS PROJETOS
+                <span>+{Math.min(9, filteredProjects.length - visibleCount)}</span>
+              </button>
+            </div>
+          )}
         </section>
 
-        <section className="capabilities-section page-section" id="capabilities">
-          <div className="capabilities-heading reveal">
-            <span className="section-number">02</span>
-            <p className="eyebrow">O QUE EU CONECTO</p>
-            <h2>DO RASCUNHO<br />AO <span>REAL.</span></h2>
+        <section className="addons-section page-section" id="addons">
+          <div className="section-intro reveal">
+            <div>
+              <span className="section-number">02</span>
+              <p className="eyebrow">BLENDER TOOLS</p>
+            </div>
+            <h2>
+              MENOS ATRITO.<br />
+              MAIS <em>CRIAÇÃO.</em>
+            </h2>
+            <p>
+              Ferramentas próprias que transformam necessidades reais do
+              trabalho 3D em fluxos mais rápidos, organizados e consistentes.
+            </p>
+          </div>
+
+          <div className="addons-grid">
+            {ADDONS.map((addon, index) => (
+              <article
+                className={`addon-card addon-${addon.type} reveal`}
+                style={{ "--delay": `${index * 90}ms` }}
+                key={addon.name}
+              >
+                <div className="addon-card-meta">
+                  <span>{addon.number}</span>
+                  <span>{addon.status}</span>
+                </div>
+                <AddonVisual type={addon.type} />
+                <div className="addon-copy">
+                  <p className="eyebrow">BLENDER ADD-ON</p>
+                  <h3>{addon.name}</h3>
+                  <p>{addon.description}</p>
+                  <div className="addon-bottom">
+                    <div className="addon-tags">
+                      {addon.tags.map((tag) => <span key={tag}>{tag}</span>)}
+                    </div>
+                    <div className="addon-metric">
+                      <strong>{addon.metric}</strong>
+                      <span>{addon.metricLabel}</span>
+                    </div>
+                  </div>
+                  <a href={addon.href} target="_blank" rel="noreferrer">
+                    VER PROJETO NO GITHUB <Arrow diagonal />
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="tool-lab reveal">
+            <div className="tool-lab-copy">
+              <p className="eyebrow">PROCEDURAL MINDSET</p>
+              <h3>FERRAMENTAS NASCEM DO PRÓPRIO PROCESSO.</h3>
+              <p>
+                Quando uma tarefa se repete, procuro transformá-la em sistema.
+                É aí que arte 3D, lógica e desenvolvimento se encontram.
+              </p>
+              <div>
+                <span>PYTHON</span>
+                <span>BPY</span>
+                <span>NODES</span>
+                <span>AUTOMAÇÃO</span>
+              </div>
+            </div>
+            <div className="tool-lab-canvas">
+              <NodeField />
+              <span className="node-label top">NODE_FIELD / LIVE</span>
+              <span className="node-label bottom">MOVE O CURSOR</span>
+            </div>
+          </div>
+        </section>
+
+        <section className="process-section page-section" id="process">
+          <div className="process-heading reveal">
+            <span className="section-number">03</span>
+            <p className="eyebrow">COMO O TRABALHO GANHA FORMA</p>
+            <h2>DO BRIEFING<br />AO <span>REAL.</span></h2>
           </div>
 
           <div className="capability-list">
@@ -788,115 +858,43 @@ function App() {
           </div>
         </section>
 
-        <section className="lab-section page-section" id="lab">
-          <div className="lab-copy reveal">
-            <span className="section-number">03</span>
-            <p className="eyebrow">GENERATIVE PLAYGROUND</p>
-            <h2>A INTERFACE TAMBÉM PODE SER <em>MATÉRIA.</em></h2>
-            <p>
-              Este campo é desenhado em tempo real no navegador. Ajuste a
-              densidade, mude a energia e escolha a frequência da composição.
-            </p>
-
-            <div className="lab-controls">
-              <label>
-                <span>DENSIDADE <b>{labDensity}</b></span>
-                <input
-                  type="range"
-                  min="28"
-                  max="110"
-                  value={labDensity}
-                  onChange={(event) => setLabDensity(Number(event.target.value))}
-                />
-              </label>
-              <label>
-                <span>ENERGIA <b>{labSpeed.toFixed(1)}</b></span>
-                <input
-                  type="range"
-                  min="0.2"
-                  max="1.8"
-                  step="0.1"
-                  value={labSpeed}
-                  onChange={(event) => setLabSpeed(Number(event.target.value))}
-                />
-              </label>
-            </div>
-
-            <div className="palette-controls" aria-label="Escolher frequência">
-              {PALETTES.map((option, index) => (
-                <button
-                  key={option.name}
-                  className={index === paletteIndex ? "active" : ""}
-                  type="button"
-                  onClick={() => setPaletteIndex(index)}
-                  style={{ "--swatch": option.color }}
-                  aria-pressed={index === paletteIndex}
-                >
-                  <i /> {option.name}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div
-            className="lab-canvas reveal"
-            style={{ "--lab-accent": palette.color }}
-          >
-            <GenerativeField
-              density={labDensity}
-              speed={labSpeed}
-              hue={palette.hue}
-              label={`Campo generativo ${palette.name}`}
-            />
-            <div className="lab-readout top">
-              <span>FIELD_03</span>
-              <span>{palette.name.toUpperCase()}</span>
-            </div>
-            <div className="lab-readout bottom">
-              <span>RENDER / REAL-TIME</span>
-              <span>{labDensity} NODES</span>
-            </div>
-            <div className="lab-crosshair" aria-hidden="true"><i /><b /></div>
-          </div>
-        </section>
-
         <section className="about-section page-section" id="about">
           <div className="about-mark reveal" aria-hidden="true">
-            <div className="pixel-field">
-              {Array.from({ length: 49 }, (_, index) => (
-                <i key={index} className={[3, 9, 15, 16, 17, 23, 29, 30, 31, 37, 45].includes(index) ? "on" : ""} />
-              ))}
+            <div className="about-wire">
+              <i /><i /><i /><i /><i /><i />
             </div>
             <span>R/A</span>
+            <small>3D GENERALIST<br />TECHNICAL ARTIST</small>
           </div>
 
           <div className="about-copy reveal">
             <span className="section-number">04</span>
             <p className="eyebrow">SOBRE</p>
             <h2>
-              CURIOSIDADE É O MÉTODO.<br />
-              <em>FAZER</em> É A LINGUAGEM.
+              VISÃO CRIATIVA.<br />
+              PRECISÃO <em>TÉCNICA.</em>
             </h2>
             <p className="about-lead">
-              Sou Rodrigo Amorim. Gosto de atravessar fronteiras entre
-              disciplinas: imaginar uma experiência, desenhar seu sistema e
-              construir o que faz tudo funcionar.
+              Sou Rodrigo Amorim, 3D Generalist focado em soluções visuais para
+              empresas e agências. Desenvolvo projetos da modelagem inicial ao
+              render final para estandes, press kits, produtos, ativações de
+              marca, eventos corporativos e materiais promocionais.
             </p>
             <div className="about-notes">
               <p>
-                <span>01 / ABORDAGEM</span>
-                Cada projeto começa entendendo o que precisa mudar — não qual
-                tela precisa existir.
+                <span>01 / OBJETIVO</span>
+                Criar imagens realistas e funcionais que ajudem a visualizar,
+                apresentar e aprovar cada projeto.
               </p>
               <p>
-                <span>02 / PROCESSO</span>
-                Protótipos rápidos, decisões explícitas e tecnologia a serviço
-                da experiência.
+                <span>02 / ABORDAGEM</span>
+                Combinar leitura criativa do briefing com atenção a escala,
+                materiais, luz e viabilidade.
               </p>
               <p>
-                <span>03 / INTERESSES</span>
-                Produtos digitais, interfaces expressivas, ferramentas
-                criativas, 3D e automação.
+                <span>03 / FERRAMENTAS</span>
+                Blender, Cycles, Twinmotion, Photoshop, Illustrator, Affinity e
+                Python.
               </p>
             </div>
           </div>
@@ -905,35 +903,35 @@ function App() {
         <section className="contact-section" id="contact">
           <div className="contact-status reveal">
             <span className="live-dot" />
-            DISPONÍVEL PARA NOVAS CONVERSAS
+            DISPONÍVEL PARA PROJETOS E COLABORAÇÕES
           </div>
           <div className="contact-title reveal">
-            <p>TEM UMA IDEIA?</p>
-            <h2>VAMOS DAR<br /><em>FORMA</em> A ELA.</h2>
+            <p>VAMOS CONVERSAR?</p>
+            <h2>VAMOS DAR<br /><em>FORMA</em> À IDEIA.</h2>
           </div>
           <div className="contact-actions reveal">
+            <a className="contact-primary" href="mailto:gomessa.rodrigo@gmail.com">
+              GOMESSA.RODRIGO@GMAIL.COM <Arrow diagonal />
+            </a>
             <a
-              className="contact-primary"
-              href="https://github.com/Champolinha"
+              href="https://www.linkedin.com/in/rodrigoamorim91/"
               target="_blank"
               rel="noreferrer"
             >
-              CONVERSAR PELO GITHUB <Arrow diagonal />
+              LINKEDIN <Arrow diagonal />
             </a>
-            <button type="button" onClick={() => scrollToSection("work")}>
-              REVER PROJETOS <Arrow />
-            </button>
           </div>
         </section>
       </main>
 
       <footer>
         <div className="footer-brand">RODRIGO AMORIM®</div>
-        <p>DESIGN · CODE · 3D</p>
-        <p>© {currentYear} / FEITO COM INTENÇÃO</p>
+        <p>3D GENERALIST · TECHNICAL ARTIST</p>
+        <p>© {currentYear} / RIO DE JANEIRO</p>
       </footer>
 
       <ProjectModal
+        key={selectedProject?.id ?? "closed"}
         project={selectedProject}
         onClose={() => setSelectedProject(null)}
       />

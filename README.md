@@ -1,14 +1,15 @@
-# Rodrigo Amorim — Portfolio
+# Rodrigo Amorim — Portfólio 3D
 
-Um portfólio interativo que conecta produto digital, desenvolvimento e 3D.
+Portfólio interativo de Rodrigo Amorim, 3D Generalist e Technical Artist.
 
 ## Experiência
 
-- Direção de arte e interface inéditas
-- Cases reais derivados dos projetos públicos de Rodrigo Amorim
-- Campo generativo interativo em Canvas
-- Paletas claro/escuro, navegação por teclado e movimento reduzido
-- Layout responsivo, sem dependências visuais pesadas
+- Catálogo completo com 50 projetos e 686 imagens
+- Filtros para eventos, cenografia, ativações, estandes, produtos e press kits
+- Galerias acessíveis por mouse, toque e teclado
+- Área dedicada a add-ons e ferramentas para Blender
+- Tema claro/escuro, navegação rápida e movimento reduzido
+- Layout responsivo e imagem social personalizada
 
 ## Rodar localmente
 
@@ -24,5 +25,4 @@ npm test
 npm run lint
 ```
 
-O deploy é feito automaticamente no GitHub Pages pelo workflow em
-`.github/workflows/deploy.yml`.
+O deploy é feito automaticamente no GitHub Pages pelo workflow do projeto.
