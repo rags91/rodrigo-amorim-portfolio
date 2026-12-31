@@ -23,7 +23,7 @@ const ADDONS = [
     metric: "12+",
     metricLabel: "controles de imagem",
     tags: ["Python", "Blender API", "Compositor", "Color grading"],
-    href: "https://github.com/Champolinha/cinematic-compositor",
+    href: "https://github.com/rags91/cinematic-compositor",
     type: "compositor",
   },
   {
@@ -35,7 +35,7 @@ const ADDONS = [
     metric: "314",
     metricLabel: "assets catalogados",
     tags: ["Blender 5.2", "Metadata", "Remote assets", "Pipeline"],
-    href: "https://github.com/Champolinha/blender-asset-library",
+    href: "https://github.com/rags91/blender-asset-library",
     type: "library",
   },
 ];
@@ -406,7 +406,7 @@ function CommandPalette({ open, onClose, onThemeToggle }) {
             <span aria-hidden="true">◐</span>
           </button>
           <a
-            href="https://github.com/Champolinha"
+            href="https://github.com/rags91"
             target="_blank"
             rel="noreferrer"
           >
